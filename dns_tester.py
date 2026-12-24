@@ -16,7 +16,7 @@ import tkinter as tk
 import urllib.request
 from tkinter import messagebox, ttk
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 LIST_PATH = os.path.join(APP_DIR, "dns_list.json")
 PENDING_PATH = os.path.join(APP_DIR, "pending_apply.json")
@@ -69,6 +69,7 @@ TEXT = {
                no_answer="Site IP {host}: no DNS answered", test_done="● Test done: {good} of {total} DNS answered",
                name_label="DNS name:", ip_label="DNS IP:", country_code="Country code (optional, e.g. IR or US):",
                register="Register", update="Update DNS list",
+               manual_list='My manually added DNS', edit='Edit', delete='Delete', cancel_edit='Cancel edit', save_changes='Save changes', choose_manual='● First select one of your manually added DNS', delete_title='Delete DNS', delete_msg='Delete {name} ({ip}) from your manual list?', edited_saved='✓ Changes saved: {flag} {name} — {ip}', deleted_saved='✓ Deleted: {name} — {ip}', duplicate_ip='⚠ This IP is already in your manual list',
                note="Source: Valid list from public-dns.info. Your country is separated on the right; the rest is on the left.",
                both_required="⚠ Both name and IP fields are required", invalid_ip="⚠ The IP is not valid",
                added_saved="✓ {flag} {name} {ip} added and saved", fetching="● Fetching Valid list from public-dns.info …",
@@ -96,6 +97,7 @@ TEXT = {
                test_done="● تست تمام شد: {good} از {total} DNS جواب دادند",
                name_label="نام DNS:", ip_label="IP DNS:", country_code="کد کشور (اختیاری، مثل IR یا US):",
                register="ثبت", update="به‌روزرسانی فهرست DNS",
+               manual_list='DNSهای دستی من', edit='ویرایش', delete='حذف', cancel_edit='لغو ویرایش', save_changes='ذخیره تغییرات', choose_manual='● اول یکی از DNSهای دستی\u200cات را انتخاب کن', delete_title='حذف DNS', delete_msg='«{name}» ({ip}) از فهرست دستی\u200cات حذف شود؟', edited_saved='✓ تغییرات ذخیره شد: {flag} {name} — {ip}', deleted_saved='✓ حذف شد: {name} — {ip}', duplicate_ip='⚠ این IP از قبل در فهرست دستی\u200cات هست',
                note="مرجع: فهرست Valid سایت public-dns.info — کشور خودت جدا در سمت راست، بقیه در سمت چپ.",
                both_required="⚠ هر دو فیلد نام و IP الزامی است", invalid_ip="⚠ IP واردشده معتبر نیست",
                added_saved="✓ {flag} {name} {ip} اضافه و ذخیره شد",
@@ -122,6 +124,7 @@ TEXT = {
                no_answer="IP الموقع {host}: لم يرد أي DNS", test_done="● انتهى الاختبار: رد {good} من {total}",
                name_label="اسم DNS:", ip_label="IP DNS:", country_code="رمز البلد (اختياري، مثل IR أو US):",
                register="تسجيل", update="تحديث قائمة DNS",
+               manual_list='DNS التي أضفتها يدويًا', edit='تعديل', delete='حذف', cancel_edit='إلغاء التعديل', save_changes='حفظ التغييرات', choose_manual='● اختر أولًا أحد DNS اليدوية', delete_title='حذف DNS', delete_msg='حذف {name} ({ip}) من قائمتك اليدوية؟', edited_saved='✓ حُفظت التغييرات: {flag} {name} — {ip}', deleted_saved='✓ حُذف: {name} — {ip}', duplicate_ip='⚠ هذا IP موجود أصلًا في قائمتك اليدوية',
                note="المصدر: قائمة Valid من public-dns.info. بلدك منفصل على اليمين والباقي على اليسار.",
                both_required="⚠ حقلا الاسم وIP مطلوبان", invalid_ip="⚠ IP غير صالح",
                added_saved="✓ تمت إضافة {flag} {name} {ip} وحفظه",
@@ -149,6 +152,7 @@ TEXT = {
                test_done="● Prueba terminada: {good} de {total} DNS respondieron",
                name_label="Nombre DNS:", ip_label="IP DNS:", country_code="Código de país (opcional, ej. IR o US):",
                register="Registrar", update="Actualizar lista DNS",
+               manual_list='Mis DNS añadidos manualmente', edit='Editar', delete='Eliminar', cancel_edit='Cancelar edición', save_changes='Guardar cambios', choose_manual='● Primero selecciona uno de tus DNS manuales', delete_title='Eliminar DNS', delete_msg='¿Eliminar {name} ({ip}) de tu lista manual?', edited_saved='✓ Cambios guardados: {flag} {name} — {ip}', deleted_saved='✓ Eliminado: {name} — {ip}', duplicate_ip='⚠ Esta IP ya está en tu lista manual',
                note="Fuente: lista Valid de public-dns.info. Tu país va separado a la derecha; el resto a la izquierda.",
                both_required="⚠ Nombre e IP son obligatorios", invalid_ip="⚠ La IP no es válida",
                added_saved="✓ {flag} {name} {ip} añadido y guardado",
@@ -176,6 +180,7 @@ TEXT = {
                test_done="● Test terminé : {good} DNS sur {total} ont répondu",
                name_label="Nom DNS :", ip_label="IP DNS :", country_code="Code pays (optionnel, ex. IR ou US) :",
                register="Enregistrer", update="Mettre à jour la liste DNS",
+               manual_list='Mes DNS ajoutés manuellement', edit='Modifier', delete='Supprimer', cancel_edit='Annuler la modification', save_changes='Enregistrer', choose_manual="● Sélectionne d'abord un de tes DNS manuels", delete_title='Supprimer le DNS', delete_msg='Supprimer {name} ({ip}) de ta liste manuelle ?', edited_saved='✓ Modifications enregistrées : {flag} {name} — {ip}', deleted_saved='✓ Supprimé : {name} — {ip}', duplicate_ip='⚠ Cette IP est déjà dans ta liste manuelle',
                note="Source : liste Valid de public-dns.info. Votre pays est séparé à droite ; le reste à gauche.",
                both_required="⚠ Nom et IP sont requis", invalid_ip="⚠ IP invalide",
                added_saved="✓ {flag} {name} {ip} ajouté et enregistré",
@@ -205,6 +210,7 @@ TEXT = {
                test_done="● Test fertig: {good} von {total} DNS antworteten",
                name_label="DNS-Name:", ip_label="DNS-IP:", country_code="Ländercode (optional, z. B. IR oder US):",
                register="Registrieren", update="DNS-Liste aktualisieren",
+               manual_list='Meine manuell hinzugefügten DNS', edit='Bearbeiten', delete='Löschen', cancel_edit='Bearbeitung abbrechen', save_changes='Änderungen speichern', choose_manual='● Wähle zuerst einen deiner manuellen DNS', delete_title='DNS löschen', delete_msg='{name} ({ip}) aus deiner manuellen Liste löschen?', edited_saved='✓ Änderungen gespeichert: {flag} {name} — {ip}', deleted_saved='✓ Gelöscht: {name} — {ip}', duplicate_ip='⚠ Diese IP ist bereits in deiner manuellen Liste',
                note="Quelle: Valid-Liste von public-dns.info. Dein Land rechts getrennt; der Rest links.",
                both_required="⚠ Name und IP sind Pflichtfelder", invalid_ip="⚠ IP ist ungültig",
                added_saved="✓ {flag} {name} {ip} hinzugefügt und gespeichert",
@@ -233,6 +239,7 @@ TEXT = {
                test_done="● Тест завершён: ответили {good} из {total} DNS",
                name_label="Имя DNS:", ip_label="IP DNS:", country_code="Код страны (необязательно, напр. IR или US):",
                register="Зарегистрировать", update="Обновить список DNS",
+               manual_list='Мои DNS, добавленные вручную', edit='Изменить', delete='Удалить', cancel_edit='Отменить изменение', save_changes='Сохранить изменения', choose_manual='● Сначала выберите один из ваших ручных DNS', delete_title='Удалить DNS', delete_msg='Удалить {name} ({ip}) из вашего ручного списка?', edited_saved='✓ Изменения сохранены: {flag} {name} — {ip}', deleted_saved='✓ Удалено: {name} — {ip}', duplicate_ip='⚠ Этот IP уже есть в вашем ручном списке',
                note="Источник: список Valid с public-dns.info. Ваша страна отдельно справа; остальные слева.",
                both_required="⚠ Имя и IP обязательны", invalid_ip="⚠ Неверный IP",
                added_saved="✓ {flag} {name} {ip} добавлено и сохранено",
@@ -258,6 +265,7 @@ TEXT = {
                no_answer="网站 IP {host}：没有 DNS 响应", test_done="● 测试完成：{total} 个 DNS 中 {good} 个响应",
                name_label="DNS 名称：", ip_label="DNS IP：", country_code="国家代码（可选，如 IR 或 US）：",
                register="注册", update="更新 DNS 列表",
+               manual_list='我手动添加的 DNS', edit='编辑', delete='删除', cancel_edit='取消编辑', save_changes='保存更改', choose_manual='● 请先选择一个你手动添加的 DNS', delete_title='删除 DNS', delete_msg='从你的手动列表中删除 {name}（{ip}）？', edited_saved='✓ 更改已保存：{flag} {name} — {ip}', deleted_saved='✓ 已删除：{name} — {ip}', duplicate_ip='⚠ 此 IP 已在你的手动列表中',
                note="来源：public-dns.info 的 Valid 列表。你的国家单独在右侧，其余在左侧。",
                both_required="⚠ 名称和 IP 均为必填", invalid_ip="⚠ IP 无效",
                added_saved="✓ {flag} {name} {ip} 已添加并保存",
@@ -285,6 +293,7 @@ TEXT = {
                test_done="● Test bitti: {total} DNS'den {good} tanesi yanıt verdi",
                name_label="DNS adı:", ip_label="DNS IP:", country_code="Ülke kodu (isteğe bağlı, örn. IR veya US):",
                register="Kaydet", update="DNS listesini güncelle",
+               manual_list="Elle eklediğim DNS'ler", edit='Düzenle', delete='Sil', cancel_edit='Düzenlemeyi iptal et', save_changes='Değişiklikleri kaydet', choose_manual="● Önce elle eklediğin DNS'lerden birini seç", delete_title='DNS sil', delete_msg='{name} ({ip}) elle listenizden silinsin mi?', edited_saved='✓ Değişiklikler kaydedildi: {flag} {name} — {ip}', deleted_saved='✓ Silindi: {name} — {ip}', duplicate_ip='⚠ Bu IP zaten elle listenizde var',
                note="Kaynak: public-dns.info Valid listesi. Ülken sağda ayrı; gerisi solda.",
                both_required="⚠ Ad ve IP alanları zorunlu", invalid_ip="⚠ IP geçerli değil",
                added_saved="✓ {flag} {name} {ip} eklendi ve kaydedildi",
@@ -311,6 +320,7 @@ TEXT = {
                test_done="● परीक्षण पूरा: {total} DNS में से {good} ने उत्तर दिया",
                name_label="DNS नाम:", ip_label="DNS IP:", country_code="देश कोड (वैकल्पिक, जैसे IR या US):",
                register="पंजीकरण", update="DNS सूची अपडेट करें",
+               manual_list='मेरे मैन्युअल रूप से जोड़े गए DNS', edit='संपादित करें', delete='हटाएँ', cancel_edit='संपादन रद्द करें', save_changes='परिवर्तन सहेजें', choose_manual='● पहले अपने मैन्युअल DNS में से एक चुनें', delete_title='DNS हटाएँ', delete_msg='{name} ({ip}) आपकी मैन्युअल सूची से हटाएँ?', edited_saved='✓ परिवर्तन सहेजे गए: {flag} {name} — {ip}', deleted_saved='✓ हटाया गया: {name} — {ip}', duplicate_ip='⚠ यह IP पहले से आपकी मैन्युअल सूची में है',
                note="स्रोत: public-dns.info की Valid सूची। आपका देश दाईं ओर अलग है; बाकी बाईं ओर।",
                both_required="⚠ नाम और IP दोनों आवश्यक हैं", invalid_ip="⚠ IP मान्य नहीं है",
                added_saved="✓ {flag} {name} {ip} जोड़ा और सहेजा गया",
@@ -533,6 +543,7 @@ class App:
         self.right, self.left = sides_from_data(self.data, self.home)
         self.results = {}
         self.selected = None
+        self.editing_ip = None
         self.applied = None
         self.sort_mode = None
         self.busy = False
@@ -633,6 +644,29 @@ class App:
         self.note_label = tk.Label(self.register_tab, anchor="e", justify="right")
         self.note_label.pack(fill="x", padx=8, pady=8)
 
+        self.manual_heading = tk.Label(self.register_tab, anchor="e")
+        self.manual_heading.pack(fill="x", padx=8, pady=(4, 2))
+        manual_frame = tk.Frame(self.register_tab)
+        manual_frame.pack(fill="both", expand=True, padx=8)
+        self.manual_tree = ttk.Treeview(manual_frame, columns=("flag", "name", "ip"),
+                                        show="headings", height=6)
+        for col, width in (("flag", 50), ("name", 260), ("ip", 160)):
+            self.manual_tree.column(col, width=width, anchor="center" if col != "name" else "w")
+        manual_scroll = ttk.Scrollbar(manual_frame, orient="vertical",
+                                      command=self.manual_tree.yview)
+        self.manual_tree.configure(yscrollcommand=manual_scroll.set)
+        self.manual_tree.pack(side="left", fill="both", expand=True)
+        manual_scroll.pack(side="right", fill="y")
+        self.manual_tree.bind("<Double-1>", lambda _e: self.edit_manual())
+        manual_btns = tk.Frame(self.register_tab)
+        manual_btns.pack(fill="x", padx=8, pady=8)
+        self.edit_btn = tk.Button(manual_btns, command=self.edit_manual)
+        self.edit_btn.pack(side="right")
+        self.delete_btn = tk.Button(manual_btns, command=self.delete_manual)
+        self.delete_btn.pack(side="right", padx=4)
+        self.cancel_edit_btn = tk.Button(manual_btns, command=self.cancel_edit, state="disabled")
+        self.cancel_edit_btn.pack(side="right")
+
         self.refresh_home_combo()
         self.refresh_country_filter()
         self.apply_language()
@@ -674,6 +708,15 @@ class App:
         self.language_label.config(text=self.t("language"))
         self.note_label.config(text=self.t("note"), anchor=anchor,
                                justify="right" if rtl else "left")
+        self.manual_heading.config(text=self.t("manual_list"), anchor=anchor)
+        self.manual_tree.heading("flag", text=self.t("flag"))
+        self.manual_tree.heading("name", text=self.t("name"))
+        self.manual_tree.heading("ip", text="IP")
+        self.edit_btn.config(text=self.t("edit"))
+        self.delete_btn.config(text=self.t("delete"))
+        self.cancel_edit_btn.config(text=self.t("cancel_edit"))
+        if self.editing_ip:
+            self.register_btn.config(text=self.t("save_changes"))
         self.status.config(anchor=anchor)
         self.result.config(anchor=anchor)
         self.refresh_country_filter(keep=True)
@@ -764,6 +807,7 @@ class App:
         self.left_count.config(text=self.t("of_count", shown=len(visible), total=len(self.left)))
 
     def populate_all(self):
+        self.populate_manual()
         self.populate_left()
         self.fill_tree(self.right_tree, "right", self.right)
         self.right_count.config(text=self.t("home_count", count=len(self.right)))
@@ -936,17 +980,88 @@ class App:
             self.set_status(self.t("invalid_ip"), "red")
             return
         custom = normalize(self.data.get("custom"))
-        if ip not in {e["ip"] for e in custom}:
+        others = {e["ip"] for e in custom if e["ip"] != self.editing_ip}
+        if ip in others:
+            self.set_status(self.t("duplicate_ip"), "red")
+            return
+        editing = self.editing_ip is not None
+        if editing:
+            custom = [entry(name, ip, country) if e["ip"] == self.editing_ip else e
+                      for e in custom]
+        else:
             custom.append(entry(name, ip, country))
-            self.data["custom"] = custom
-            save_data(self.data)
+        self.data["custom"] = custom
+        save_data(self.data)
+        self.editing_ip = None
+        self.cancel_edit_btn.config(state="disabled")
+        self.register_btn.config(text=self.t("register"))
         self.right, self.left = sides_from_data(self.data, self.home)
         self.refresh_country_filter(keep=True)
         self.populate_all()
         self.name_entry.delete(0, "end")
         self.ip_entry.delete(0, "end")
         self.country_entry.delete(0, "end")
-        self.set_status(self.t("added_saved", flag=flag(country), name=name, ip=ip), "green")
+        key = "edited_saved" if editing else "added_saved"
+        self.set_status(self.t(key, flag=flag(country), name=name, ip=ip), "green")
+
+    # ---------- manual (custom) entries: edit / delete ----------
+    def populate_manual(self):
+        if not hasattr(self, "manual_tree"):
+            return
+        selected = self.manual_tree.selection()
+        self.manual_tree.delete(*self.manual_tree.get_children())
+        for e in normalize(self.data.get("custom")):
+            self.manual_tree.insert("", "end", iid=e["ip"],
+                                    values=(flag(e["country"]), e["name"], e["ip"]))
+        if selected and self.manual_tree.exists(selected[0]):
+            self.manual_tree.selection_set(selected[0])
+
+    def _chosen_manual(self):
+        chosen = self.manual_tree.selection()
+        if not chosen:
+            self.set_status(self.t("choose_manual"), "red")
+            return None
+        return next((e for e in normalize(self.data.get("custom"))
+                     if e["ip"] == chosen[0]), None)
+
+    def edit_manual(self):
+        e = self._chosen_manual()
+        if not e:
+            return
+        self.editing_ip = e["ip"]
+        for widget, value in ((self.name_entry, e["name"]), (self.ip_entry, e["ip"]),
+                              (self.country_entry, e["country"])):
+            widget.delete(0, "end")
+            widget.insert(0, value)
+        self.register_btn.config(text=self.t("save_changes"))
+        self.cancel_edit_btn.config(state="normal")
+        self.name_entry.focus_set()
+
+    def cancel_edit(self):
+        self.editing_ip = None
+        self.cancel_edit_btn.config(state="disabled")
+        self.register_btn.config(text=self.t("register"))
+        for widget in (self.name_entry, self.ip_entry, self.country_entry):
+            widget.delete(0, "end")
+
+    def delete_manual(self):
+        e = self._chosen_manual()
+        if not e:
+            return
+        if not messagebox.askyesno(self.t("delete_title"),
+                                   self.t("delete_msg", name=e["name"], ip=e["ip"])):
+            return
+        self.data["custom"] = [c for c in normalize(self.data.get("custom"))
+                               if c["ip"] != e["ip"]]
+        save_data(self.data)
+        if self.editing_ip == e["ip"]:
+            self.cancel_edit()
+        if self.selected and self.selected["ip"] == e["ip"]:
+            self.selected = None
+        self.right, self.left = sides_from_data(self.data, self.home)
+        self.refresh_country_filter(keep=True)
+        self.populate_all()
+        self.set_status(self.t("deleted_saved", name=e["name"], ip=e["ip"]), "green")
 
     def start_update(self):
         if self.busy:
