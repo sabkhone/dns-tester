@@ -16,7 +16,7 @@ import tkinter as tk
 import urllib.request
 from tkinter import messagebox, ttk
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 LIST_PATH = os.path.join(APP_DIR, "dns_list.json")
 PENDING_PATH = os.path.join(APP_DIR, "pending_apply.json")
@@ -413,7 +413,8 @@ def sides_from_data(data, home_country=None):
     custom = normalize(data.get("custom"))
     stored_valid = normalize(data.get("valid"))
     curated = normalize(data.get("foreign")) + normalize(data.get("iranian"), "IR")
-    pool = stored_valid if stored_valid else curated
+    # The built-in curated list always stays; updates only replace the Valid part.
+    pool = dedup(curated + stored_valid)
     right = dedup([e for e in pool if e["country"] == home]
                   + (normalize(data.get("iranian"), "IR") if home == "IR" else [])
                   + [e for e in custom if e["country"] == home])
