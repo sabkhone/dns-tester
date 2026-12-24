@@ -16,7 +16,7 @@ import tkinter as tk
 import urllib.request
 from tkinter import messagebox, ttk
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 LIST_PATH = os.path.join(APP_DIR, "dns_list.json")
 PENDING_PATH = os.path.join(APP_DIR, "pending_apply.json")
@@ -59,6 +59,7 @@ TEXT = {
                selected="● Selected: {flag} {name} {ip} — press Connect", choose_first="Select a DNS from the list first.",
                windows_only="● Connecting works only on Windows", admin_title="Admin access",
                admin_msg="Setting DNS needs admin access.\nRestart as admin and connect to this DNS?",
+               admin_denied="● Admin access was not granted; DNS unchanged",
                connected="● Connected to {flag} {name} {ip}", connect_failed="● Connection failed: {error}",
                restored="● Disconnected; DNS restored to previous setting",
                restore_failed="● Restoring previous DNS failed: {error}",
@@ -85,6 +86,7 @@ TEXT = {
                choose_first="اول یک DNS را از فهرست انتخاب کن.", windows_only="● اتصال فقط روی ویندوز کار می‌کند",
                admin_title="دسترسی ادمین",
                admin_msg="برای ست کردن DNS دسترسی ادمین لازم است.\nبرنامه با دسترسی ادمین دوباره اجرا شود و به همین DNS وصل شود؟",
+               admin_denied="● دسترسی ادمین داده نشد؛ DNS عوض نشد",
                connected="● وصل به {flag} {name} {ip}", connect_failed="● اتصال انجام نشد: {error}",
                restored="● قطع شد و DNS به حالت قبل برگشت", restore_failed="● برگشت به حالت قبل انجام نشد: {error}",
                close_title="برگشت DNS", close_msg="DNS به حالت قبل برنگشت:\n{error}\nباز هم برنامه بسته شود؟",
@@ -111,6 +113,7 @@ TEXT = {
                choose_first="اختر DNS من القائمة أولاً.", windows_only="● الاتصال يعمل على ويندوز فقط",
                admin_title="صلاحية المسؤول",
                admin_msg="تعيين DNS يحتاج صلاحية المسؤول.\nإعادة التشغيل كمسؤول والاتصال بهذا DNS؟",
+               admin_denied="● لم تُمنح صلاحية المسؤول؛ لم يتغير DNS",
                connected="● متصل بـ {flag} {name} {ip}", connect_failed="● فشل الاتصال: {error}",
                restored="● تم قطع الاتصال واستعادة DNS السابق", restore_failed="● فشلت الاستعادة: {error}",
                close_title="استعادة DNS", close_msg="لم تتم استعادة DNS:\n{error}\nإغلاق على أي حال؟",
@@ -136,6 +139,7 @@ TEXT = {
                choose_first="Selecciona primero un DNS de la lista.", windows_only="● La conexión solo funciona en Windows",
                admin_title="Acceso de administrador",
                admin_msg="Configurar DNS necesita acceso de administrador.\n¿Reiniciar como administrador y conectar?",
+               admin_denied="● No se concedió acceso de administrador; DNS sin cambios",
                connected="● Conectado a {flag} {name} {ip}", connect_failed="● Conexión fallida: {error}",
                restored="● Desconectado; DNS restaurado", restore_failed="● Restauración fallida: {error}",
                close_title="Restaurar DNS", close_msg="DNS no restaurado:\n{error}\n¿Cerrar de todos modos?",
@@ -162,6 +166,7 @@ TEXT = {
                choose_first="Sélectionnez d'abord un DNS.", windows_only="● La connexion ne fonctionne que sous Windows",
                admin_title="Accès administrateur",
                admin_msg="Configurer le DNS nécessite l'accès administrateur.\nRedémarrer en administrateur et connecter ?",
+               admin_denied="● Accès administrateur refusé ; DNS inchangé",
                connected="● Connecté à {flag} {name} {ip}", connect_failed="● Échec de connexion : {error}",
                restored="● Déconnecté ; DNS restauré", restore_failed="● Échec de restauration : {error}",
                close_title="Restaurer le DNS", close_msg="DNS non restauré :\n{error}\nFermer quand même ?",
@@ -190,6 +195,7 @@ TEXT = {
                windows_only="● Verbinden funktioniert nur unter Windows",
                admin_title="Admin-Zugriff",
                admin_msg="DNS setzen braucht Admin-Zugriff.\nAls Admin neu starten und verbinden?",
+               admin_denied="● Admin-Zugriff nicht gewährt; DNS unverändert",
                connected="● Verbunden mit {flag} {name} {ip}", connect_failed="● Verbindung fehlgeschlagen: {error}",
                restored="● Getrennt; DNS wiederhergestellt", restore_failed="● Wiederherstellung fehlgeschlagen: {error}",
                close_title="DNS wiederherstellen", close_msg="DNS nicht wiederhergestellt:\n{error}\nTrotzdem schließen?",
@@ -217,6 +223,7 @@ TEXT = {
                choose_first="Сначала выберите DNS из списка.", windows_only="● Подключение работает только в Windows",
                admin_title="Права администратора",
                admin_msg="Для установки DNS нужны права администратора.\nПерезапустить от администратора и подключиться?",
+               admin_denied="● Права администратора не предоставлены; DNS не изменён",
                connected="● Подключено к {flag} {name} {ip}", connect_failed="● Ошибка подключения: {error}",
                restored="● Отключено; DNS восстановлен", restore_failed="● Ошибка восстановления: {error}",
                close_title="Восстановление DNS", close_msg="DNS не восстановлен:\n{error}\nЗакрыть всё равно?",
@@ -242,6 +249,7 @@ TEXT = {
                selected="● 已选择：{flag} {name} {ip} — 点击连接",
                choose_first="请先从列表中选择一个 DNS。", windows_only="● 连接仅适用于 Windows",
                admin_title="管理员权限", admin_msg="设置 DNS 需要管理员权限。\n以管理员身份重启并连接吗？",
+               admin_denied="● 未授予管理员权限；DNS 未更改",
                connected="● 已连接到 {flag} {name} {ip}", connect_failed="● 连接失败：{error}",
                restored="● 已断开；DNS 已恢复", restore_failed="● 恢复失败：{error}",
                close_title="恢复 DNS", close_msg="DNS 未恢复：\n{error}\n仍要关闭吗？",
@@ -267,6 +275,7 @@ TEXT = {
                choose_first="Önce listeden bir DNS seç.", windows_only="● Bağlantı yalnızca Windows'ta çalışır",
                admin_title="Yönetici erişimi",
                admin_msg="DNS ayarlamak yönetici erişimi ister.\nYönetici olarak yeniden başlatıp bağlanılsın mı?",
+               admin_denied="● Yönetici erişimi verilmedi; DNS değişmedi",
                connected="● Bağlandı: {flag} {name} {ip}", connect_failed="● Bağlantı başarısız: {error}",
                restored="● Bağlantı kesildi; DNS geri yüklendi", restore_failed="● Geri yükleme başarısız: {error}",
                close_title="DNS geri yükleme", close_msg="DNS geri yüklenmedi:\n{error}\nYine de kapatılsın mı?",
@@ -292,6 +301,7 @@ TEXT = {
                selected="● चुना गया: {flag} {name} {ip} — कनेक्ट दबाएँ",
                choose_first="पहले सूची से DNS चुनें।", windows_only="● कनेक्शन केवल Windows पर काम करता है",
                admin_title="एडमिन पहुँच", admin_msg="DNS सेट करने के लिए एडमिन पहुँच चाहिए।\nएडमिन के रूप में पुनः आरंभ करके कनेक्ट करें?",
+               admin_denied="● एडमिन पहुँच नहीं मिली; DNS नहीं बदला",
                connected="● कनेक्ट हुआ: {flag} {name} {ip}", connect_failed="● कनेक्शन विफल: {error}",
                restored="● डिस्कनेक्ट हुआ; DNS बहाल हुआ", restore_failed="● बहाली विफल: {error}",
                close_title="DNS बहाली", close_msg="DNS बहाल नहीं हुआ:\n{error}\nफिर भी बंद करें?",
@@ -811,8 +821,15 @@ class App:
                     json.dump(chosen, f, ensure_ascii=False)
                 import ctypes
                 args = "" if getattr(sys, "frozen", False) else f'"{os.path.abspath(__file__)}"'
-                ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, args, APP_DIR, 1)
-                self.root.destroy()
+                result = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, args, APP_DIR, 1)
+                if result > 32:  # elevated copy started
+                    self.root.destroy()
+                else:  # user declined the UAC prompt: stay open, DNS unchanged
+                    try:
+                        os.remove(PENDING_PATH)
+                    except OSError:
+                        pass
+                    self.set_status(self.t("admin_denied"), "red")
             return
         try:
             if self.applied:
